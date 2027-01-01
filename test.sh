@@ -110,6 +110,7 @@ for last; do :; done
 while [ $# -gt 0 ]; do
   case $1 in
     -o) out=$2; shift ;;
+    -D) [ ! -f "$FAKE/headers" ] || cp "$FAKE/headers" "$2"; shift ;;
     -X) method=$2; shift ;;
     --data-binary) cp "${2#@}" "$FAKE/upload"; shift ;;
   esac
@@ -160,6 +161,10 @@ ok "check only asks /v1/validate"
 answer validate 422 '{"error":{"code":"file_type_not_allowed","message":"Not allowed: \"a.pdf\".","fix":"Remove them."}}'
 reset; run site; expect "a refused check stops the publish" 1 'Not allowed: "a.pdf". (file_type_not_allowed, HTTP 422)'
 ! grep -q '/v1/sites' "$FAKE/args" || fail "it published after a refused check"
+answer validate 429 '{"error":{"code":"rate_limited","message":"Too many.","fix":"Wait."}}'
+printf 'HTTP/2 429\r\nretry-after: 77\r\n\r\n' >"$FAKE/headers"
+run site; expect "the wait after too many requests is shown" 1 "Retry-After: 77 seconds"
+rm "$FAKE/headers"
 answer validate 200 '{"ok":true,"slug_available":false,"warnings":[],"ignored":[]}'
 run site --name taken-name; expect "taken name" 1 "is taken"
 answer validate 200 '{"ok":true,"slug_available":true,"warnings":[],"ignored":[]}'

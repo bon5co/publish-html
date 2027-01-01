@@ -110,8 +110,9 @@ call() {
   attempt=1
   while :; do
     : >"$WORK/body"
+    : >"$WORK/headers"
     set -- -sS -X "$method" --connect-timeout 15 --max-time 180 \
-      -H "Idempotency-Key: $idem" -o "$WORK/body" -w '%{http_code}' -K -
+      -H "Idempotency-Key: $idem" -o "$WORK/body" -D "$WORK/headers" -w '%{http_code}' -K -
     if [ -n "$file" ]; then
       set -- "$@" -H "Content-Type: $type" --data-binary "@$file"
     fi
@@ -137,6 +138,8 @@ require_ok() {
   elif [ -n "$(field error.code)" ]; then
     say "error: $(field error.message) ($(field error.code), HTTP $STATUS)"
     say "fix: $(field error.fix)"
+    wait=$(tr -d '\r' <"$WORK/headers" | awk 'tolower($1) == "retry-after:" { print $2 }')
+    [ -z "$wait" ] || say "Retry-After: $wait seconds"
   else
     say "error: HTTP $STATUS from $API, and the answer is not one this script knows."
   fi

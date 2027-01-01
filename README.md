@@ -54,6 +54,8 @@ It needs `curl`, `awk`, `od` and, for folders, `zip`. It does not need `jq`.
 
 **The old version is still there.** The host's cache keeps a page for up to 60 seconds.
 
+**`rate_limited`.** The host limits how many new sites one IP address can publish. The script prints how long to wait. An update of an existing site does not count as a new one.
+
 ## Publish a folder from GitHub Actions
 
 Publish once from your computer, and store the key as a secret of your repository ([gh](https://cli.github.com) does it without showing it):
