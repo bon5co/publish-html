@@ -1,0 +1,24 @@
+# Updates a published site whenever the folder "site" changes on main.
+# Copy this file to .github/workflows/ and publish-html.sh to the root of your
+# repository. Publish once from your own computer first: that makes the name and
+# the edit key. The README has the two commands.
+name: Publish the site folder
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-site
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Update the site
+        env:
+          SITE_NAME: your-site-name
+          PUBLISH_HTML_KEY: ${{ secrets.PUBLISH_HTML_KEY }}
+        run: sh publish-html.sh update site --name "$SITE_NAME"

@@ -1,0 +1,30 @@
+name: Test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Also publish, update and delete a real site
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck publish-html.sh test.sh
+      - run: sh test.sh
+      - if: inputs.live
+        run: sh test.sh --live
+  alpine:
+    runs-on: ubuntu-latest
+    container: alpine:3
+    steps:
+      - run: apk add --no-cache curl zip git
+      - uses: actions/checkout@v7
+      - run: sh test.sh
+      - if: inputs.live
+        run: sh test.sh --live
